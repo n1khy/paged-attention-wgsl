@@ -1,0 +1,6 @@
+services:
+  paged-attention-wgsl:
+    build: .
+    container_name: paged-attention-wgsl-dev
+    volumes:
+      - .:/app
