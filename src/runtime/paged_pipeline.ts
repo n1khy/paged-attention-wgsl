@@ -1,6 +1,6 @@
-import { CacheConfig, AttentionMetadata } from '../core/types';
-import { ShaderBuilder } from '../shaders/shader_builder';
-import { PagedKvCache } from './paged_kv_cache';
+import { CacheConfig, AttentionMetadata } from '../core/types.js';
+import { ShaderBuilder } from '../shaders/shader_builder.js';
+import { PagedKvCache } from './paged_kv_cache.js';
 
 /**
  * Orchestrates compute pipeline, bind groups, and dispatch grid for PagedAttention.

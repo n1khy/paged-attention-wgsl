@@ -1,4 +1,4 @@
-import { generatePagedAttentionDecodeShader } from './paged_attention_decode.wgsl';
+import { generatePagedAttentionDecodeShader } from './paged_attention_decode.wgsl.js';
 
 /**
  * Generates specialized GQA kernel with vectorized 128-bit memory loads.

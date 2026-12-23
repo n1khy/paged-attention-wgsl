@@ -3,17 +3,17 @@
  * (c) 2026 n1khy — Apache License 2.0
  */
 
-export * from './core/types';
-export * from './core/block_allocator';
-export * from './core/sequence_manager';
-export * from './math/naive_attention';
-export * from './math/online_softmax';
-export * from './math/paged_cpu_attention';
-export * from './math/gqa';
-export * from './shaders/shader_builder';
-export * from './runtime/gpu_context';
-export * from './runtime/paged_kv_cache';
-export * from './runtime/paged_pipeline';
-export * from './analysis/fragmentation';
-export * from './analysis/throughput';
-export * from './math/causal_mask';
+export * from './core/types.js';
+export * from './core/block_allocator.js';
+export * from './core/sequence_manager.js';
+export * from './math/naive_attention.js';
+export * from './math/online_softmax.js';
+export * from './math/paged_cpu_attention.js';
+export * from './math/gqa.js';
+export * from './shaders/shader_builder.js';
+export * from './runtime/gpu_context.js';
+export * from './runtime/paged_kv_cache.js';
+export * from './runtime/paged_pipeline.js';
+export * from './analysis/fragmentation.js';
+export * from './analysis/throughput.js';
+export * from './math/causal_mask.js';

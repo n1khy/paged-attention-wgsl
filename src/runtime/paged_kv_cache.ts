@@ -1,4 +1,4 @@
-import { CacheConfig } from '../core/types';
+import { CacheConfig } from '../core/types.js';
 
 /**
  * Manages physical GPU storage buffers for Key and Value block caches.

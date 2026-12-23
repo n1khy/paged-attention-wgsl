@@ -1,5 +1,5 @@
-import { generatePagedAttentionDecodeShader } from './paged_attention_decode.wgsl';
-import { generatePagedAttentionGqaShader } from './paged_attention_gqa.wgsl';
+import { generatePagedAttentionDecodeShader } from './paged_attention_decode.wgsl.js';
+import { generatePagedAttentionGqaShader } from './paged_attention_gqa.wgsl.js';
 
 export interface ShaderBuildOptions {
   blockSize: number;

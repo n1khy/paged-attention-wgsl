@@ -1,5 +1,5 @@
-import { BlockAllocator } from './block_allocator';
-import { Sequence, BlockTable } from './types';
+import { BlockAllocator } from './block_allocator.js';
+import { Sequence, BlockTable } from './types.js';
 
 /**
  * Manages active LLM sequences, prompt allocation, token appends, and Copy-On-Write branching.

@@ -1,77 +1,65 @@
-# ⚡ paged-attention-wgsl
+# paged-attention-wgsl
 
-[![Lunar Paradox](https://img.shields.io/badge/Organization-Lunar_Paradox-0a0e1a?style=for-the-badge&logo=probot&logoColor=d7b886)](https://lunarparadox.com)
+Zero-dependency **PagedAttention** block-pool allocator, sequence manager, WGSL decode shader generator, WebGPU compute pipeline wrapper, and CPU reference implementation in TypeScript.
 
-[![Tests](https://img.shields.io/badge/tests-passing-brightgreen.svg)]()
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-WebGPU%20Visualizer-00f0ff.svg)](https://n1khy.github.io/paged-attention-wgsl/)
-[![WebGPU](https://img.shields.io/badge/WebGPU-WGSL-blue.svg)]()
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-A high-throughput, zero-dependency **PagedAttention** and block-tiled KV-cache virtual memory compute engine implemented in WebGPU and WGSL for browser-native LLM serving.
+## Install
 
-Inspired by vLLM (*Kwon et al., SOSP 2023*), `paged-attention-wgsl` partitions large KV-cache storage buffers into fixed-size physical blocks and translates logical tokens using a GPU Block Table, slashing memory waste from **85% down to < 4%** and multiplying batch concurrency by **3.9x** in standard browser VRAM limits.
+```bash
+npm install paged-attention-wgsl
+```
 
----
+Requires Node.js >= 20 for the analytical/CPU modules and a WebGPU-capable runtime for `GpuContext`, `PagedKvCache`, and `PagedAttentionPipeline`.
 
-## 🎯 Key Innovations
-
-- **Zero-Fragmentation KV Cache**: Allocates non-contiguous physical blocks on-demand; eliminates memory reservation bottlenecks.
-- **Copy-On-Write Prefix Caching**: Shared prompt blocks across multiple sequences with automatic branch copy-on-write.
-- **Parametric WGSL Kernels**: Workgroup-cooperative decoding shaders with online softmax reduction.
-- **Grouped-Query Attention (GQA)**: Native support for LLaMA-3 and Mistral head architectures.
-- **Bit-Exact CPU Reference Validator**: Complete mathematical parity test suite verifying numerical agreement with standard un-paged attention.
-
----
-
-## 📊 Mathematical Memory Fragmentation Benchmarks
-
-| Metric | Contiguous Tensor KV-Cache | PagedAttention (BlockSize=16) | Improvement |
-| :--- | :---: | :---: | :---: |
-| **Memory Fragmentation** | **85.3%** | **3.8%** | **22.4x Reduction** |
-| **Total VRAM Allocated (8 seqs)** | 256.00 MB | 38.25 MB | **85.1% Savings** |
-| **Max Concurrent Seqs (512 MB VRAM)** | 16 sequences | 62 sequences | **3.9x Concurrency** |
-| **Prefix Sharing Overhead** | Full buffer duplicate | O(1) Block Table Pointer | **Zero Copy** |
-
----
-
-## 🚀 Quick Start
+## Quick Start
 
 ```typescript
-import { BlockAllocator, SequenceManager, pagedCpuAttentionDecode } from 'paged-attention-wgsl';
+import {
+  BlockAllocator,
+  SequenceManager,
+  ShaderBuilder,
+  FragmentationAnalyzer,
+} from 'paged-attention-wgsl';
 
-// 1. Initialize physical block pool (64 blocks, 16 tokens/block)
+// 1. Allocate a physical block pool (64 blocks, 16 tokens per block)
 const allocator = new BlockAllocator(64, 16);
 const seqManager = new SequenceManager(allocator);
 
-// 2. Allocate sequence for input prompt
-const promptTokens = [101, 2045, 1037, 2812, 102];
-const seq = seqManager.createSequence(promptTokens);
+// 2. Create a sequence and fork it with reference-counted prefix sharing
+const prompt = seqManager.createSequence([101, 2045, 1037, 2812, 102]);
+const branch = seqManager.forkSequence(prompt.seqId);
 
-console.log(`Sequence ${seq.seqId} mapped to physical blocks:`, seq.blockTable);
+console.log(prompt.blockTable, branch.blockTable);
+
+// 3. Generate a WGSL decode kernel
+const wgsl = ShaderBuilder.build({
+  blockSize: 16,
+  headDim: 64,
+  isGqa: true,
+});
+
+// 4. Compare contiguous vs. paged memory waste analytically
+const paged = FragmentationAnalyzer.analyzePaged([128, 256, 512], 16, 16384);
+console.log(`Paged waste: ${paged.wastePercentage.toFixed(2)}%`);
 ```
 
----
+## Exported API
 
-## 🧬 Copy-On-Write Prefix Caching Architecture
+- **Core**: `BlockAllocator`, `SequenceManager`, and types `CacheConfig`, `PhysicalBlock`, `BlockTable`, `Sequence`, `AttentionMetadata`.
+- **Math (CPU reference)**: `naiveScaledDotProductAttention`, `OnlineSoftmaxAccumulator`, `pagedCpuAttentionDecode`, `mapQueryHeadToKvHead`, `generateCausalMaskMatrix`, `isCausalMasked`.
+- **Shaders**: `ShaderBuilder.build({ blockSize, headDim, isGqa? })` generating WGSL paged decode and GQA compute shaders.
+- **WebGPU Runtime**: `GpuContext`, `PagedKvCache`, `PagedAttentionPipeline`.
+- **Analysis**: `FragmentationAnalyzer`, `ThroughputPlanner`, `formatThroughputTable`.
 
+## Development
+
+```bash
+npm ci
+npm run build   # tsc -> dist/
+npm test      # vitest run (7 test suites, 24 tests)
 ```
-Sequence A: [Block 0 (SysPrompt)] -> [Block 1 (Prompt)] -> [Block 4 (Decode)]
-                                                          ^ (Fork)
-Sequence B: [Block 0 (SysPrompt)] -> [Block 1 (Prompt)] -> [Block 5 (Decode)]
-```
 
-When multiple requests share the same system prompt or few-shot examples, `paged-attention-wgsl` increments the reference counter on physical blocks `0` and `1`. Both sequences execute GPU attention reads from the exact same physical buffer slots with **0 memory replication**.
+## License
 
----
-
-## 📄 License
-
-Apache 2.0 © [n1khy](https://github.com/n1khy)
-
-## 🤝 Contributing
-
-Contributions are welcome! Please ensure all unit tests pass () and maintain zero-dependency purity in runtime modules.
-
----
-
-*A component of the [Lunar Paradox](https://lunarparadox.com) applied systems & graphics laboratory. Engineered by n1khy.*
+Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).

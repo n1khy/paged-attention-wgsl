@@ -1,4 +1,4 @@
-import { PhysicalBlock } from './types';
+import { PhysicalBlock } from './types.js';
 
 /**
  * High-performance free-list physical block allocator with Copy-On-Write support.

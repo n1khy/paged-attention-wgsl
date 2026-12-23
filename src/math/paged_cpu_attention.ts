@@ -1,5 +1,5 @@
-import { OnlineSoftmaxAccumulator } from './online_softmax';
-import { BlockTable } from '../core/types';
+import { OnlineSoftmaxAccumulator } from './online_softmax.js';
+import { BlockTable } from '../core/types.js';
 
 /**
  * CPU Reference simulation of PagedAttention kernel reading from a physical block pool.
