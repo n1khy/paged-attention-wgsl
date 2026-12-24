@@ -66,9 +66,9 @@ Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 ---
 
-### Live Paper & Demo
+### Why this exists (Research Notes)
 
-Read the full technical write-up on [Lunar Paradox Labs — PagedAttention in WebGPU / WGSL](https://labs.lunarparadox.com/paged-attention-wgsl).
+Naive LLM inference reserves one giant, contiguous block of GPU memory per conversation — like renting an entire empty parking lot because you might buy a bus someday. Most of that VRAM sits wasted while browsers crash out of memory. These notes break down how splitting the KV-cache into fixed-size pages (just like an OS does with RAM) fixes that fragmentation in pure WGSL.
 
-- Studio: [lunarparadox.com](https://lunarparadox.com/)
-- Free browser tools: [products.lunarparadox.com](https://products.lunarparadox.com/)
+→ [Read the PagedAttention write-up on Lunar Paradox Labs](https://labs.lunarparadox.com/paged-attention-wgsl)  
+More write-ups: [labs.lunarparadox.com](https://labs.lunarparadox.com/) · Free browser tools: [products.lunarparadox.com](https://products.lunarparadox.com/)
