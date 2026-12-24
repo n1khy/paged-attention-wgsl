@@ -63,3 +63,12 @@ npm test      # vitest run (7 test suites, 24 tests)
 ## License
 
 Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+---
+
+### Live Paper & Demo
+
+Read the full technical write-up on [Lunar Paradox Labs — PagedAttention in WebGPU / WGSL](https://labs.lunarparadox.com/paged-attention-wgsl).
+
+- Studio: [lunarparadox.com](https://lunarparadox.com/)
+- Free browser tools: [products.lunarparadox.com](https://products.lunarparadox.com/)
